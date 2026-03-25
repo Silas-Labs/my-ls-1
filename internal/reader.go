@@ -14,7 +14,12 @@ func ReadDirectory(path string) ([]string, error) {
 
 	var names []string
 	for _, entry := range entries {
-		names = append(names, entry.Name())
+		
+		name := entry.Name()
+		if name[0] == '.' {
+			continue
+		}
+		names = append(names, name)
 	}
 
 	return names, nil
