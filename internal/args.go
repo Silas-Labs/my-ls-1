@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func ReadDirPath() []string {
+func GetPath() []string {
 	args :=  os.Args[1:]
 
 	dirPath :=[]string{}
