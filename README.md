@@ -142,6 +142,7 @@ This project helps you understand:
 ## 👥 Contributors
 
 * Silas Lelei(@ksilas)
+* Evans Juma(@evajuma)
 
 ---
 

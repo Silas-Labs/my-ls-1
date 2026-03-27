@@ -2,25 +2,29 @@ package internal
 
 import (
 	"os"
-	"fmt"
+	"strings"
 )
 
-func ReadDirectory(path string) ([]string, error) {
+func GetHiddenFiles(dirname string, showhidden bool) ([]string, error) {
 
-	entries, err := os.ReadDir(path)
+	entries, err := os.ReadDir(dirname)
+
 	if err != nil {
-		fmt.Println("error reading directory: ", err)
+		return nil, err
 	}
 
-	var names []string
+	allFiles := make([]string, 0, len(entries)+2)
+
+	if showhidden {
+		allFiles = append(allFiles, ".", "..")
+	}
+
 	for _, entry := range entries {
-		
-		name := entry.Name()
-		if name[0] == '.' {
+		if !showhidden && strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
-		names = append(names, name)
+		allFiles = append(allFiles, entry.Name())
 	}
+	return allFiles, nil
 
-	return names, nil
 }
