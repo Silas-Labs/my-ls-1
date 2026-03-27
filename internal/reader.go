@@ -6,46 +6,25 @@ import (
 	"strings"
 )
 
-func ReadDirectory(path string) ([]string, error) {
+func ReadDirectory(path string, opt *Options) ([]string, error) {
 
 	entries, err := os.ReadDir(path)
 	if err != nil {
 		fmt.Println("error reading directory: ", err)
 	}
 
-	var names []string
-	for _, entry := range entries {
-		
-		name := entry.Name()
-		if name[0] == '.' {
-			continue
-		}
-		names = append(names, name)
-	}
-
-	return names, nil
-}
-
-func GetHiddenFiles(dirname string, showhidden bool) ([]string, error) {
-
-	entries, err := os.ReadDir(dirname)
-
-	if err != nil {
-		return nil, err
-	}
-
 	allFiles := make([]string, 0, len(entries)+2)
-
-	if showhidden {
+	if  opt.All {
 		allFiles = append(allFiles, ".", "..")
 	}
-
+	
 	for _, entry := range entries {
-		if !showhidden && strings.HasPrefix(entry.Name(), ".") {
+		name := entry.Name()
+		if !opt.All && strings.HasPrefix(name, ".") {
 			continue
 		}
-		allFiles = append(allFiles, entry.Name())
+		allFiles = append(allFiles, name)
 	}
+	
 	return allFiles, nil
-
 }

@@ -7,12 +7,17 @@ import (
 
 func main() {
 
-	files, err := internal.ReadDirectory(".")
-	if err != nil {
-		fmt.Println("Error:", err)
-	}
+	inputs := internal.GetInputs()
+	paths := inputs.Dirs
 
-	for _, file := range files {
-		fmt.Println(file)
+	for _, path := range paths {
+		files, err := internal.ReadDirectory(path, inputs)
+		if err != nil {
+			fmt.Println("Error:", err)
+		}
+
+		for _, file := range files {
+			fmt.Println(file)
+		}
 	}
 }
