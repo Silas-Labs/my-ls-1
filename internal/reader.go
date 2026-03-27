@@ -3,6 +3,7 @@ package internal
 import (
 	"os"
 	"fmt"
+	"strings"
 )
 
 func ReadDirectory(path string) ([]string, error) {
@@ -24,14 +25,6 @@ func ReadDirectory(path string) ([]string, error) {
 
 	return names, nil
 }
-
-
-package internal
-
-import (
-	"os"
-	"strings"
-)
 
 func GetHiddenFiles(dirname string, showhidden bool) ([]string, error) {
 
