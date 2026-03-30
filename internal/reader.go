@@ -25,6 +25,6 @@ func ReadDirectory(path string, opt *Options) ([]string, error) {
 		}
 		allFiles = append(allFiles, name)
 	}
-	
+	SortAtoZ(allFiles)
 	return allFiles, nil
 }
