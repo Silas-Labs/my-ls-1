@@ -6,23 +6,23 @@ import (
 )
 
 type Options struct{
-	dirs []string
+	Dirs []string
 	All,Long,Reverse,Recursive bool
 }
 
-func GetPath() *Options {
+func GetInputs() *Options {
 	args := os.Args[1:]
 	inputs := &Options{}
 
 	if len(args) == 0 {
-		inputs.dirs = append(inputs.dirs, ".")
+		inputs.Dirs = append(inputs.Dirs, ".")
 		return inputs
 	}
 
 	for _, v := range args {
 		// Handle directories
 		if strings.Contains(v, "/") || v == "." || v == ".." {
-			inputs.dirs = append(inputs.dirs, v)
+			inputs.Dirs = append(inputs.Dirs, v)
 			continue
 		}
 
