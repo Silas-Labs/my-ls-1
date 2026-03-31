@@ -1,58 +1,143 @@
 package internal
 
 import (
-	"strings"
 	"fmt"
 	"os"
 	"os/user"
 	"strconv"
+	"strings"
 	"syscall"
-	"time"
 )
 
-func ReadDetails(path []string){
-	for _, v := range path {
-		var permissions strings.Builder
-		info, err :=os.Lstat(v)
+func ReadDetails(paths []string) {
+	for _, v := range paths {
 
-		if err !=nil{
-			fmt.Println(err.Error())
+		info, err := os.Lstat(v)
+		if err != nil {
+			fmt.Println(err)
 			continue
 		}
 
-		//Add d if Directory and - if file
-		if info.IsDir(){
-			permissions.WriteString("d")
-		}else{
-			permissions.WriteString("-")
-		}
-		
-		//add permissions
-		permissions .WriteString(info.Mode().Perm().String()[1:]+" ")
+		// If directory → list contents
+		if info.IsDir() {
+			entries, err := os.ReadDir(v)
+			if err != nil {
+				fmt.Println(err)
+				continue
+			}
 
-		sys := info.Sys().(*syscall.Stat_t)
-		//add user
-		name,_ := user.LookupId(strconv.Itoa(int(sys.Uid)))
-		permissions.WriteString(name.Username+" ")
+			// ---- total calculation ----
+			var total int64
+			for _, entry := range entries {
+				fullPath := v+"/"+entry.Name()
+				i, err := os.Lstat(fullPath)
+				if err != nil {
+					continue
+				}
 
-		//add group
-		grp,_ := user.LookupGroupId(strconv.Itoa(int(sys.Gid)))
-		permissions.WriteString(grp.Name+" ")
+				sys, ok := i.Sys().(*syscall.Stat_t)
+				if ok {
+					total += sys.Blocks
+				}
+			}
+			fmt.Println("total:", total)
 
-		//add size
-		permissions.WriteString(strconv.Itoa(int(sys.Size))+" ")
+			// ---- print each file ----
+			for _, entry := range entries {
+				fullPath := v+"/"+entry.Name()
 
-		//add time
-		ctime := time.Unix(sys.Ctim.Sec,sys.Ctim.Nsec) 
-		permissions.WriteString(ctime.Format("Jan 02 15:04")+" ")
+				i, err := os.Lstat(fullPath)
+				if err != nil {
+					fmt.Println(err)
+					continue
+				}
 
-		//add user
-		if info.IsDir(){
-			permissions.WriteString("\033[31m"+info.Name()+"\033[0m")
+				sys, ok := i.Sys().(*syscall.Stat_t)
+				if !ok {
+					continue
+				}
+
+				var out strings.Builder
+
+				// permissions (includes file type)
+				out.WriteString(i.Mode().String() + " ")
+
+				// user
+				usr, err := user.LookupId(strconv.Itoa(int(sys.Uid)))
+				username := "unknown"
+				if err == nil {
+					username = usr.Username
+				}
+				out.WriteString(username + " ")
+
+				// group
+				grp, err := user.LookupGroupId(strconv.Itoa(int(sys.Gid)))
+				groupname := "unknown"
+				if err == nil {
+					groupname = grp.Name
+				}
+				out.WriteString(groupname + " ")
+
+				// size
+				out.WriteString(strconv.FormatInt(sys.Size, 10) + " ")
+
+				// time
+				out.WriteString(i.ModTime().Format("Jan 02 15:04") + " ")
+
+				name := i.Name()
+
+				// ---- symlink support ----
+				if i.Mode()&os.ModeSymlink != 0 {
+					target, err := os.Readlink(fullPath)
+					if err == nil {
+						name += " -> " + target
+					}
+				}
+
+				// optional coloring
+				if i.IsDir() {
+					out.WriteString("\033[34m" + name + "\033[0m")
+				} else {
+					out.WriteString(name)
+				}
+
+				fmt.Println(out.String())
+			}
+
 		} else {
-			permissions.WriteString("\033[33m"+info.Name()+"\033[0m")
-		}
-		fmt.Println(permissions.String())
-	}
+			// ---- single file case ----
 
+			sys, ok := info.Sys().(*syscall.Stat_t)
+			if !ok {
+				continue
+			}
+
+			var out strings.Builder
+
+			out.WriteString(info.Mode().String() + " ")
+
+			usr, _ := user.LookupId(strconv.Itoa(int(sys.Uid)))
+			grp, _ := user.LookupGroupId(strconv.Itoa(int(sys.Gid)))
+
+			out.WriteString(usr.Username + " ")
+			out.WriteString(grp.Name + " ")
+
+			out.WriteString(strconv.FormatInt(sys.Size, 10) + " ")
+			out.WriteString(info.ModTime().Format("Jan 02 15:04") + " ")
+
+			name := info.Name()
+
+			// symlink
+			if info.Mode()&os.ModeSymlink != 0 {
+				target, err := os.Readlink(v)
+				if err == nil {
+					name += " -> " + target
+				}
+			}
+
+			out.WriteString(name)
+
+			fmt.Println(out.String())
+		}
+	}
 }
