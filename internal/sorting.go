@@ -1,14 +1,16 @@
 package internal
 
-import (
-	"strings"
-	"sort"
-)
+import "strings"
 
 func SortAtoZ(names []string) {
-	sort.SliceStable(names, func(a, b int) bool {
-		left := strings.TrimPrefix(names[a], ".")
-		right := strings.TrimPrefix(names[b], ".")
-		return strings.ToLower(left) < strings.ToLower(right)
-	})
+	for i :=0; i < len(names)-1; i++ {
+		for j := 0; j < len(names)-1-i; j++ {
+			left := strings.TrimPrefix(names[j], ".")
+			right := strings.TrimPrefix(names[j+1], ".")
+			
+			if strings.ToLower(left) > strings.ToLower(right) {
+				names[j],names[j+1] = names[j+1],names[j]
+			}
+		}
+	}
 }
