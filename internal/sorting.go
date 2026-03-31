@@ -6,7 +6,7 @@ import (
 )
 
 func SortAtoZ(names []string) {
-	sort.Slice(names func(a, b int) bool {
+	sort.SliceStable(names, func(a, b int) bool {
 		return strings.ToLower(names[a]) < strings.ToLower(names[b])
 	})
 }
