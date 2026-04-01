@@ -14,18 +14,7 @@ func GetInputs() *Options {
 	args := os.Args[1:]
 	inputs := &Options{}
 
-	if len(args) == 0 {
-		inputs.Dirs = append(inputs.Dirs, ".")
-		return inputs
-	}
-
 	for _, v := range args {
-		// Handle directories
-		if strings.Contains(v, "/") || v == "." || v == ".." {
-			inputs.Dirs = append(inputs.Dirs, v)
-			continue
-		}
-
 		// Handle flags like -alrR
 		if strings.HasPrefix(v, "-") {
 			for _, ch := range v[1:] {
@@ -40,8 +29,14 @@ func GetInputs() *Options {
 					inputs.Recursive = true
 				}
 			}
+			continue
 		}
+		// Handle directories
+		inputs.Dirs = append(inputs.Dirs, v)
 	}
 
+	if len(inputs.Dirs) == 0 {
+		inputs.Dirs = append(inputs.Dirs, ".")
+	}
 	return inputs
 }

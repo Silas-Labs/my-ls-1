@@ -14,6 +14,7 @@ func main() {
 		files, err := internal.ReadDirectory(path, inputs)
 		if err != nil {
 			fmt.Println("Error:", err)
+			continue
 		}
 
 		for _, file := range files {
