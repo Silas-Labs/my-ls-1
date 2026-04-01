@@ -141,6 +141,7 @@ This project helps you understand:
 
 ## 👥 Contributors
 
+* Margaret Kerubo(@makerubo)
 * Silas Lelei(@ksilas)
 * Evans Juma(@evajuma)
 
