@@ -1,24 +1,31 @@
 package main
 
 import (
-	"my-ls-1/internal"
 	"fmt"
+	"my-ls-1/internal"
 )
 
 func main() {
-
 	inputs := internal.GetInputs()
-	paths := inputs.Dirs
 
-	for _, path := range paths {
+	for _, path := range inputs.Dirs {
+
 		files, err := internal.ReadDirectory(path, inputs)
 		if err != nil {
 			fmt.Println("Error:", err)
 			continue
 		}
 
-		for _, file := range files {
-			fmt.Println(file)
+		// ---- sorting ----
+		if inputs.Reverse {
+			internal.ReverseSort(files)
+		}
+
+		// ---- printing ----
+		if inputs.Long {
+			internal.PrintLong(path, files) 
+		} else {
+			internal.PrintShort(path, files) 
 		}
 	}
 }
