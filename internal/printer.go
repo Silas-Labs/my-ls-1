@@ -16,7 +16,7 @@ func PrintLong(path string, files []string) {
 	// ---- calculate total ----
 	for _, name := range files {
 
-		fullPath := path + "/" + name
+				fullPath := path + "/" + name
 
 		info, err := os.Lstat(fullPath)
 		if err != nil {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+
 	"my-ls-1/internal"
 )
 
@@ -17,15 +18,19 @@ func main() {
 		}
 
 		// ---- sorting ----
+		if inputs.Time {
+			internal.SortByTime(files, path)
+		}
+
 		if inputs.Reverse {
 			internal.ReverseSort(files)
 		}
 
 		// ---- printing ----
 		if inputs.Long {
-			internal.PrintLong(path, files) 
+			internal.PrintLong(path, files)
 		} else {
-			internal.PrintShort(path, files) 
+			internal.PrintShort(path, files)
 		}
 	}
 }

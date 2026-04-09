@@ -4,6 +4,8 @@ import (
 	"strings"
 	"time"
 	"os"
+	"sort"
+	"path/filepath"
 )
 
 func SortAtoZ(names []string) {
@@ -20,42 +22,35 @@ func SortAtoZ(names []string) {
 }
 
 func SortByTime(files []string, path string) {
-	fileInfo := make([]struct {
+	type fileData struct {
 		name string
 		time time.Time
-	}, len(files))
+	}
+
+	fileInfo := make([]fileData, len(files))
 
 	for i, file := range files {
-		fullpath := path
-		if path != "." && file != "." && file != ".." {
-			fullpath = path + "/" + file
-		}
-		
-		if file == "." || file == ".." {
-			fileInfo[i].name = file
-			fileInfo[i].time = time.Time{}
-			continue
-		}
+		fullpath := filepath.Join(path, file)
 
 		info, err := os.Stat(fullpath)
 		if err != nil {
-			fileInfo[i].name = file
-			fileInfo[i].time = time.Time{}
+			fileInfo[i] = fileData{file, time.Unix(0, 0)}
 			continue
 		}
-		fileInfo[i].name = file
-		fileInfo[i].time = info.ModTime()
+
+		fileInfo[i] = fileData{file, info.ModTime()}
 	}
-	
-	for i := 0; i < len(fileInfo)-1; i++ {
-		for j := 0; j < len(fileInfo)-1-i; j++ {
-			if fileInfo[j].time.Before(fileInfo[j+1].time) {
-				fileInfo[j], fileInfo[j+1] = fileInfo[j+1], fileInfo[j]
-			}
+
+	sort.SliceStable(fileInfo, func(i, j int) bool {
+		// primary: time (newest first)
+		if !fileInfo[i].time.Equal(fileInfo[j].time) {
+			return fileInfo[i].time.After(fileInfo[j].time)
 		}
-	}
-	
-	for i := 0; i < len(files); i++ {
+		// secondary: name (ascending)
+		return fileInfo[i].name < fileInfo[j].name
+	})
+
+	for i := range files {
 		files[i] = fileInfo[i].name
 	}
 }
