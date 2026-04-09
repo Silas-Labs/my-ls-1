@@ -1,21 +1,21 @@
 package internal
 
 import (
+	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 	"time"
-	"os"
-	"sort"
-	"path/filepath"
 )
 
 func SortAtoZ(names []string) {
-	for i :=0; i < len(names)-1; i++ {
+	for i := 0; i < len(names)-1; i++ {
 		for j := 0; j < len(names)-1-i; j++ {
 			left := strings.TrimPrefix(names[j], ".")
 			right := strings.TrimPrefix(names[j+1], ".")
-			
+
 			if strings.ToLower(left) > strings.ToLower(right) {
-				names[j],names[j+1] = names[j+1],names[j]
+				names[j], names[j+1] = names[j+1], names[j]
 			}
 		}
 	}
@@ -42,11 +42,20 @@ func SortByTime(files []string, path string) {
 	}
 
 	sort.SliceStable(fileInfo, func(i, j int) bool {
-		// primary: time (newest first)
-		if !fileInfo[i].time.Equal(fileInfo[j].time) {
-			return fileInfo[i].time.After(fileInfo[j].time)
+		ti := fileInfo[i].time
+		tj := fileInfo[j].time
+
+		// Compare seconds first
+		if ti.Unix() != tj.Unix() {
+			return ti.Unix() > tj.Unix()
 		}
-		// secondary: name (ascending)
+
+		// Then nanoseconds
+		if ti.Nanosecond() != tj.Nanosecond() {
+			return ti.Nanosecond() > tj.Nanosecond()
+		}
+
+		// Final fallback: name (like ls)
 		return fileInfo[i].name < fileInfo[j].name
 	})
 
@@ -55,9 +64,8 @@ func SortByTime(files []string, path string) {
 	}
 }
 
-
-func ReverseSort(files []string){
-	for i,j:=0,len(files)-1;i<j;i,j=i+1,j-1{
-		files[i],files[j]=files[j],files[i]
+func ReverseSort(files []string) {
+	for i, j := 0, len(files)-1; i < j; i, j = i+1, j-1 {
+		files[i], files[j] = files[j], files[i]
 	}
 }
