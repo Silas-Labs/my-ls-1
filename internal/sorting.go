@@ -27,38 +27,35 @@ func SortByTime(files []string, path string) {
 		time time.Time
 	}
 
-	fileInfo := make([]fileData, len(files))
+	fileInfo := make([]fileData, 0, len(files))
 
-	for i, file := range files {
+	for _, file := range files {
 		fullpath := filepath.Join(path, file)
 
 		info, err := os.Stat(fullpath)
 		if err != nil {
-			fileInfo[i] = fileData{file, time.Unix(0, 0)}
+			fileInfo = append(fileInfo, fileData{file, time.Unix(0, 0)})
 			continue
 		}
 
-		fileInfo[i] = fileData{file, info.ModTime()}
+		fileInfo = append(fileInfo, fileData{file, info.ModTime()})
 	}
 
-	sort.SliceStable(fileInfo, func(i, j int) bool {
-		ti := fileInfo[i].time
-		tj := fileInfo[j].time
-
-		// Compare seconds first
-		if ti.Unix() != tj.Unix() {
-			return ti.Unix() > tj.Unix()
-		}
-
-		// Then nanoseconds
-		if ti.Nanosecond() != tj.Nanosecond() {
-			return ti.Nanosecond() > tj.Nanosecond()
-		}
-
-		// Final fallback: name (like ls)
-		return fileInfo[i].name < fileInfo[j].name
+	sort.Slice(fileInfo, func(i, j int) bool {
+		return fileInfo[i].time.After(fileInfo[j].time)
 	})
 
+	sort.SliceStable(fileInfo, func(i, j int) bool {
+	ti := fileInfo[i].time.Unix()
+	tj := fileInfo[j].time.Unix()
+
+	if ti != tj {
+		return ti > tj
+	}
+
+	// keep original order if same second
+	return false
+})
 	for i := range files {
 		files[i] = fileInfo[i].name
 	}
