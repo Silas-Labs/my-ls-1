@@ -5,9 +5,9 @@ import (
 	"strings"
 )
 
-type Options struct{
-	Dirs []string
-	All,Long,Reverse,Recursive bool
+type Options struct {
+	Dirs                     []string
+	All, Long, Reverse, Time bool
 }
 
 func GetInputs() *Options {
@@ -25,8 +25,8 @@ func GetInputs() *Options {
 					inputs.Long = true
 				case 'r':
 					inputs.Reverse = true
-				case 'R':
-					inputs.Recursive = true
+				case 't':
+					inputs.Time = true
 				}
 			}
 			continue
