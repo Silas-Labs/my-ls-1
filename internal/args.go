@@ -3,6 +3,7 @@ package internal
 import (
 	"os"
 	"strings"
+	"path/filepath"
 )
 
 type Options struct {
@@ -15,8 +16,15 @@ func GetInputs() *Options {
 	inputs := &Options{}
 
 	for _, v := range args {
-		// Handle flags like -alrR
-		if strings.HasPrefix(v, "-") {
+
+		// handle "-" as a filename, NOT a flag
+		if v == "-" {
+			inputs.Dirs = append(inputs.Dirs, v)
+			continue
+		}
+
+		// handle flags
+		if strings.HasPrefix(v, "-") && len(v) > 1 {
 			for _, ch := range v[1:] {
 				switch ch {
 				case 'a':
@@ -31,12 +39,16 @@ func GetInputs() *Options {
 			}
 			continue
 		}
-		// Handle directories
-		inputs.Dirs = append(inputs.Dirs, v)
+
+		// normalize path
+		cleanPath := filepath.Clean(v)
+		inputs.Dirs = append(inputs.Dirs, cleanPath)
 	}
 
+	// default to current directory
 	if len(inputs.Dirs) == 0 {
 		inputs.Dirs = append(inputs.Dirs, ".")
 	}
+
 	return inputs
 }

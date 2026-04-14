@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-
+	"os"
 	"my-ls-1/internal"
 )
 
@@ -11,13 +11,33 @@ func main() {
 
 	for _, path := range inputs.Dirs {
 
+		info, err := os.Lstat(path)
+		if err != nil {
+			fmt.Println("Error:", err)
+			continue
+		}
+
+		// CASE 1: FILE
+
+		if !info.IsDir() {
+			files := []string{info.Name()}
+
+			if inputs.Long {
+				internal.PrintLong(".", files)
+			} else {
+				internal.PrintShort(".", files)
+			}
+			continue
+		}
+
+		// CASE 2: DIRECTORY
+
 		files, err := internal.ReadDirectory(path, inputs)
 		if err != nil {
 			fmt.Println("Error:", err)
 			continue
 		}
 
-		// ---- sorting ----
 		if inputs.Time {
 			internal.SortByTime(files, path)
 		}
@@ -26,7 +46,6 @@ func main() {
 			internal.ReverseSort(files)
 		}
 
-		// ---- printing ----
 		if inputs.Long {
 			internal.PrintLong(path, files)
 		} else {
