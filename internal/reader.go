@@ -2,7 +2,6 @@ package internal
 
 import (
 	"os"
-	_ "fmt"
 	"strings"
 )
 
@@ -25,7 +24,5 @@ func ReadDirectory(path string, opt *Options) ([]string, error) {
 		}
 		allFiles = append(allFiles, name)
 	}
-	SortAtoZ(allFiles)
-	//fmt.Println(allFiles)
 	return allFiles, nil
 }

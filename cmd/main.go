@@ -40,6 +40,8 @@ func main() {
 
 		if inputs.Time {
 			internal.SortByTime(files, path)
+		} else {
+			internal.SortAtoZ(files)
 		}
 
 		if inputs.Reverse {
