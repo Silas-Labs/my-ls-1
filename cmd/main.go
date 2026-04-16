@@ -10,52 +10,56 @@ import (
 func main() {
 	inputs := internal.GetInputs()
 
-	for i, path := range inputs.Dirs {
+	var filesToPrint []string
+	var dirsToPrint []string
+
+	// First pass: Sort inputs into files and directories
+	for _, path := range inputs.Dirs {
 		info, err := os.Lstat(path)
 		if err != nil {
 			fmt.Printf("ls: cannot access '%s': %v\n", path, err)
 			continue
 		}
+		if info.IsDir() {
+			dirsToPrint = append(dirsToPrint, path)
+		} else {
+			filesToPrint = append(filesToPrint, path)
+		}
+	}
 
-		// CASE 1: INPUT IS A FILE
-		if !info.IsDir() {
-			dir := "."
-			fileName := path
-			if idx := strings.LastIndex(path, "/"); idx != -1 {
-				dir = path[:idx]
-				if dir == "" {
-					dir = "/"
-				}
-				fileName = path[idx+1:]
-			}
-			files := []string{fileName}
+	// 1. Process individual files FIRST (Standard ls behavior)
+	if len(filesToPrint) > 0 {
+		// Individual files do not get a header and showTotal is false
+		if inputs.Long {
+			internal.PrintLong(".", filesToPrint, false)
+		} else {
+			internal.PrintShort(".", filesToPrint)
+		}
+	}
 
-			if inputs.Long {
-				// showTotal is FALSE for individual files
-				internal.PrintLong(dir, files, false)
-			} else {
-				internal.PrintShort(dir, files)
-			}
-			continue
+	// 2. Process directories SECOND
+	for i, path := range dirsToPrint {
+		// Newline if we previously printed files or are between multiple directories
+		if len(filesToPrint) > 0 || i > 0 {
+			fmt.Println()
 		}
 
-		// CASE 2: INPUT IS A DIRECTORY
-		// Print header if there are multiple arguments
-		if len(inputs.Dirs) > 1 {
+		// Header is printed if there are multiple arguments (files + dirs)
+		// or if Recursive is active
+		if inputs.Recursive || (len(filesToPrint)+len(dirsToPrint) > 1) {
+			displayPath := path
+			for len(displayPath) > 1 && displayPath[len(displayPath)-1] == '/' {
+				displayPath = displayPath[:len(displayPath)-1]
+			}
 			fmt.Printf("%s:\n", path)
 		}
 
 		listDir(path, inputs, false)
-
-		// Newline between arguments
-		if i < len(inputs.Dirs)-1 {
-			fmt.Println()
-		}
 	}
 }
 
 func listDir(path string, inputs *internal.Options, isSubDir bool) {
-	// Print header for recursive calls
+	// Print header for subdirectories in recursive calls
 	if isSubDir {
 		fmt.Printf("\n%s:\n", path)
 	}
@@ -66,7 +70,7 @@ func listDir(path string, inputs *internal.Options, isSubDir bool) {
 		return
 	}
 
-	// Sorting
+	// Sorting logic
 	if inputs.Time {
 		internal.SortByTime(files, path)
 	} else {
@@ -78,7 +82,6 @@ func listDir(path string, inputs *internal.Options, isSubDir bool) {
 
 	// Printing
 	if inputs.Long {
-		// showTotal is TRUE for directory listings
 		internal.PrintLong(path, files, true)
 	} else {
 		internal.PrintShort(path, files)
@@ -90,19 +93,22 @@ func listDir(path string, inputs *internal.Options, isSubDir bool) {
 			if name == "." || name == ".." {
 				continue
 			}
+
+			// Manual Path Join (No filepath package)
 			var fullPath string
-			if path == "/" {
-				fullPath = "/" + name
-			} else if path == "." {
+			if path == "." || path == "" {
 				fullPath = name
+			} else if strings.HasSuffix(path, "/") {
+				fullPath = path + name
 			} else {
 				fullPath = path + "/" + name
 			}
+
 			fInfo, err := os.Lstat(fullPath)
 			if err != nil {
 				continue
 			}
-			if inputs.Recursive && fInfo.IsDir() {
+			if fInfo.IsDir() {
 				listDir(fullPath, inputs, true)
 			}
 		}

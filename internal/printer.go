@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
-
+	"time"
 )
 
-// PrintLong prints files in long format (-l). 
+// PrintLong prints files in long format (-l).
 // showTotal determines if the "total X" block count line is printed.
 func PrintLong(path string, files []string, showTotal bool) {
 	var total int64
@@ -61,10 +61,19 @@ func PrintLong(path string, files []string, showTotal bool) {
 		out.WriteString(usr.Username + " " + grp.Name + " ")
 
 		// ---- size ----
-		out.WriteString(strconv.FormatInt(info.Size(), 10) + "\t")
+		out.WriteString(fmt.Sprintf("%8d ", info.Size()))
 
 		// ---- modification time ----
-		out.WriteString(info.ModTime().Format("Jan 2 15:04") + " ")
+		modTime := info.ModTime()
+		now := time.Now()
+		sixMonthsAgo := now.AddDate(0, -6, 0)
+
+		// If the file is older than 6 months or in the future, show the year
+		if modTime.Before(sixMonthsAgo) || modTime.After(now) {
+			out.WriteString(modTime.Format("Jan _2  2006") + " ")
+		} else {
+			out.WriteString(modTime.Format("Jan _2 15:04") + " ")
+		}
 
 		displayName := name
 
@@ -78,11 +87,17 @@ func PrintLong(path string, files []string, showTotal bool) {
 
 		// ---- coloring ----
 		if info.IsDir() {
+			// Blue for Directories
 			out.WriteString("\033[34m" + displayName + "\033[0m")
-		} else if info.Mode()&os.ModeSymlink == 0 {
-			out.WriteString("\033[31m" + displayName + "\033[0m")
+		} else if info.Mode()&os.ModeSymlink != 0 {
+			// Cyan or Yellow for Symlinks
+			out.WriteString("\033[36m" + displayName + "\033[0m")
+		} else if info.Mode()&0111 != 0 {
+			// Green for Executables (checks if any 'x' bit is set)
+			out.WriteString("\033[32m" + displayName + "\033[0m")
 		} else {
-			out.WriteString(displayName)
+			// Red (or default) for Regular Files
+			out.WriteString( displayName )
 		}
 
 		fmt.Println(out.String())
@@ -108,4 +123,3 @@ func PrintShort(path string, files []string) {
 	}
 	fmt.Println()
 }
-

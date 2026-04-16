@@ -43,6 +43,9 @@ func GetInputs() *Options {
 
 		// normalize path
 		cleanPath := v
+		for strings.Contains(cleanPath, "//") {
+			cleanPath = strings.ReplaceAll(cleanPath, "//", "/")
+		}
 		if len(cleanPath) > 1 && strings.HasSuffix(cleanPath, "/") {
 			cleanPath = strings.TrimSuffix(cleanPath, "/")
 		}
