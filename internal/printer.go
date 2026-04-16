@@ -87,7 +87,8 @@ func PrintLong(path string, files []string, showTotal bool) {
 			minor := (sys.Rdev & 0xff) | ((sys.Rdev >> 12) & 0xfff00)
 			out.WriteString(fmt.Sprintf("%3d, %3d ", major, minor))
 		} else {
-			out.WriteString(fmt.Sprintf("%8d ", info.Size()))
+			// Use a single space after size instead of %8d padding
+			out.WriteString(fmt.Sprintf("%d ", info.Size()))
 		}
 
 		// ---- modification time ----
