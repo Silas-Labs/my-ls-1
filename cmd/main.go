@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"my-ls-1/internal"
+	"os"
+	"strings"
 )
 
 func main() {
@@ -19,8 +19,15 @@ func main() {
 
 		// CASE 1: INPUT IS A FILE
 		if !info.IsDir() {
-			dir := filepath.Dir(path)
-			fileName := filepath.Base(path)
+			dir := "."
+			fileName := path
+			if idx := strings.LastIndex(path, "/"); idx != -1 {
+				dir = path[:idx]
+				if dir == "" {
+					dir = "/"
+				}
+				fileName = path[idx+1:]
+			}
 			files := []string{fileName}
 
 			if inputs.Long {
@@ -83,12 +90,19 @@ func listDir(path string, inputs *internal.Options, isSubDir bool) {
 			if name == "." || name == ".." {
 				continue
 			}
-			fullPath := filepath.Join(path, name)
+			var fullPath string
+			if path == "/" {
+				fullPath = "/" + name
+			} else if path == "." {
+				fullPath = name
+			} else {
+				fullPath = path + "/" + name
+			}
 			fInfo, err := os.Lstat(fullPath)
 			if err != nil {
 				continue
 			}
-			if fInfo.IsDir() {
+			if inputs.Recursive && fInfo.IsDir() {
 				listDir(fullPath, inputs, true)
 			}
 		}

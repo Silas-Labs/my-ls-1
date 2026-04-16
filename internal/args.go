@@ -2,7 +2,6 @@ package internal
 
 import (
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -12,10 +11,10 @@ type Options struct {
 }
 
 func GetInputs() *Options {
-	args := os.Args[1:] 
-	inputs := &Options{} 
+	args := os.Args[1:]
+	inputs := &Options{}
 
-	for _, v := range args { 
+	for _, v := range args {
 
 		// handle "-" as a filename, NOT a flag
 		if v == "-" { //
@@ -43,8 +42,11 @@ func GetInputs() *Options {
 		}
 
 		// normalize path
-		cleanPath := filepath.Clean(v) //
-		inputs.Dirs = append(inputs.Dirs, cleanPath) //
+		cleanPath := v
+		if len(cleanPath) > 1 && strings.HasSuffix(cleanPath, "/") {
+			cleanPath = strings.TrimSuffix(cleanPath, "/")
+		}
+		inputs.Dirs = append(inputs.Dirs, cleanPath)
 	}
 
 	// default to current directory

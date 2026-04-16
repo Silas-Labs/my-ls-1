@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 	"os/user"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
+
 )
 
 // PrintLong prints files in long format (-l). 
@@ -18,7 +18,7 @@ func PrintLong(path string, files []string, showTotal bool) {
 	// ---- calculate total ----
 	if showTotal {
 		for _, name := range files {
-			fullPath := filepath.Join(path, name)
+			fullPath := JoinPaths(path, name)
 			info, err := os.Lstat(fullPath)
 			if err != nil {
 				continue
@@ -35,7 +35,7 @@ func PrintLong(path string, files []string, showTotal bool) {
 
 	// ---- print each file ----
 	for _, name := range files {
-		fullPath := filepath.Join(path, name)
+		fullPath := JoinPaths(path, name)
 		info, err := os.Lstat(fullPath)
 		if err != nil {
 			fmt.Println(err)
@@ -66,7 +66,7 @@ func PrintLong(path string, files []string, showTotal bool) {
 		// ---- modification time ----
 		out.WriteString(info.ModTime().Format("Jan 2 15:04") + " ")
 
-		displayName := info.Name()
+		displayName := name
 
 		// ---- symlink support ----
 		if info.Mode()&os.ModeSymlink != 0 {
@@ -91,7 +91,7 @@ func PrintLong(path string, files []string, showTotal bool) {
 
 func PrintShort(path string, files []string) {
 	for _, name := range files {
-		fullPath := filepath.Join(path, name)
+		fullPath := JoinPaths(path, name)
 		info, err := os.Lstat(fullPath)
 		displayName := name
 
@@ -108,3 +108,4 @@ func PrintShort(path string, files []string) {
 	}
 	fmt.Println()
 }
+
