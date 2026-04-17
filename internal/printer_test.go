@@ -45,7 +45,7 @@ func TestPrintLongNoPanic(t *testing.T) {
 	files := []string{"test.txt"}
 
 	// Should not panic
-	PrintLong(tmpDir, files)
+	PrintLong(tmpDir, files, false)
 }
 
 // Test empty directory handling
@@ -60,5 +60,5 @@ func TestPrintEmptyDirectory(t *testing.T) {
 
 	// Should not panic
 	PrintShort(tmpDir, files)
-	PrintLong(tmpDir, files)
+	PrintLong(tmpDir, files, false)
 }

@@ -27,12 +27,23 @@ func main() {
 	}
 
 	// SORT THE ARGUMENTS ALPHABETICALLY
-	internal.SortAtoZ(filesToPrint)
 	internal.SortAtoZ(dirsToPrint)
 
 	// Process files...
 	if len(filesToPrint) > 0 {
-		internal.PrintLong(".", filesToPrint, false)
+		if inputs.Time {
+			internal.SortByTime(filesToPrint, ".")
+		} else {
+			internal.SortAtoZ(filesToPrint)
+		}
+			if inputs.Reverse {
+			internal.ReverseSort(filesToPrint)
+		}
+			if inputs.Long {
+			internal.PrintLong(".", filesToPrint, false)
+		} else {
+			internal.PrintShort(".", filesToPrint)
+		}	
 	}
 
 	// Process directories...
