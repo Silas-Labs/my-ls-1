@@ -12,17 +12,18 @@ func ReadDirectory(path string, opt *Options) ([]string, error) {
 		return nil, err
 	}
 
-	allFiles := make([]string, 0, len(entries)+2)
-	if  opt.All {
-		allFiles = append(allFiles, ".", "..")
+	var files []string
+	// The standard ls -a always starts with these two literal entries
+	if opt.All {
+		files = append(files, ".", "..")
 	}
-	
+
 	for _, entry := range entries {
-		name := entry.Name()
-		if !opt.All && strings.HasPrefix(name, ".") {
+		if !opt.All && strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
-		allFiles = append(allFiles, name)
+		files = append(files, entry.Name())
 	}
-	return allFiles, nil
+
+	return files, nil
 }
