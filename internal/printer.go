@@ -108,19 +108,23 @@ func PrintLong(path string, files []string, showTotal bool) {
 		if info.Mode()&os.ModeSymlink != 0 {
 			target, err := os.Readlink(fullPath)
 			if err == nil {
-				displayName = "\033[33m" + displayName + " -> " + target + "\033[0m"
+				displayName = "\033[1;36m" + displayName + "\033[0m -> \033[1;34m" + target + "\033[0m"
 			}
 		}
 
 		// ---- coloring ----
 		if info.IsDir() {
-			out.WriteString("\033[34m" + displayName + "\033[0m")
+			out.WriteString("\033[1;34m" + displayName + "\033[0m")
 		} else if info.Mode()&os.ModeSymlink != 0 {
-			out.WriteString("\033[36m" + displayName + "\033[0m")
-		} else if info.Mode()&0111 != 0 {
-			out.WriteString("\033[32m" + displayName + "\033[0m")
+			out.WriteString("\033[1;36m" + displayName + "\033[0m")
+		} else if info.Mode()&0o111 != 0 {
+			out.WriteString("\033[1;32m" + displayName + "\033[0m")
 		} else {
-			out.WriteString(displayName)
+			if strings.Contains(m.Perm().String(), "x") {
+				out.WriteString("\033[1;32m" + displayName + "\033[0m")
+			} else {
+				out.WriteString(displayName)
+			}
 		}
 
 		fmt.Println(out.String())
@@ -135,11 +139,15 @@ func PrintShort(path string, files []string) {
 
 		if err == nil {
 			if info.Mode()&os.ModeSymlink != 0 {
-				displayName = "\033[33m" + name + "\033[0m"
+				displayName = "\033[1;96m" + name + "\033[0m"
 			} else if info.IsDir() {
-				displayName = "\033[34m" + name + "\033[0m"
+				displayName = "\033[1;34m" + name + "\033[0m"
 			} else {
-				displayName = "\033[31m" + name + "\033[0m"
+				if strings.Contains(info.Mode().Perm().String(), "x") {
+					displayName = ("\033[1;32m" + name + "\033[0m")
+				} else {
+					displayName = name
+				}
 			}
 		}
 		fmt.Printf("%s  ", displayName)
