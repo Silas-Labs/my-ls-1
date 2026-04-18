@@ -120,7 +120,11 @@ func PrintLong(path string, files []string, showTotal bool) {
 		} else if info.Mode()&0o111 != 0 {
 			out.WriteString("\033[32m" + displayName + "\033[0m")
 		} else {
-			out.WriteString(displayName)
+			if strings.Contains(m.Perm().String(),"x"){
+				out.WriteString("\033[32m"+displayName+"\033[0m")
+			} else {
+				out.WriteString(displayName)
+			}
 		}
 
 		fmt.Println(out.String())
@@ -139,7 +143,11 @@ func PrintShort(path string, files []string) {
 			} else if info.IsDir() {
 				displayName = "\033[34m" + name + "\033[0m"
 			} else {
-				displayName = name
+				if strings.Contains(info.Mode().Perm().String(),"x"){
+				displayName = ("\033[32m"+name+"\033[0m")
+			} else {
+				displayName =name
+			}
 			}
 		}
 		fmt.Printf("%s  ", displayName)
