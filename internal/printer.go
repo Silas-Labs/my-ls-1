@@ -117,7 +117,7 @@ func PrintLong(path string, files []string, showTotal bool) {
 			out.WriteString("\033[34m" + displayName + "\033[0m")
 		} else if info.Mode()&os.ModeSymlink != 0 {
 			out.WriteString("\033[36m" + displayName + "\033[0m")
-		} else if info.Mode()&0111 != 0 {
+		} else if info.Mode()&0o111 != 0 {
 			out.WriteString("\033[32m" + displayName + "\033[0m")
 		} else {
 			out.WriteString(displayName)
@@ -135,11 +135,11 @@ func PrintShort(path string, files []string) {
 
 		if err == nil {
 			if info.Mode()&os.ModeSymlink != 0 {
-				displayName = "\033[33m" + name + "\033[0m"
+				displayName = "\033[96m" + name + "\033[0m"
 			} else if info.IsDir() {
 				displayName = "\033[34m" + name + "\033[0m"
 			} else {
-				displayName = "\033[31m" + name + "\033[0m"
+				displayName = name
 			}
 		}
 		fmt.Printf("%s  ", displayName)
