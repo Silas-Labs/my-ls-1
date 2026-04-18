@@ -14,22 +14,39 @@ func main() {
 	var dirsToPrint []string
 
 	for _, path := range inputs.Dirs {
-		// Start with Lstat (don't follow links yet)
+		// 1. Get raw info (don't follow links yet)
 		info, err := os.Lstat(path)
 		if err != nil {
+			if strings.HasSuffix(path, "/") {
+            basePath := strings.TrimSuffix(path, "/")
+            if baseInfo, baseErr := os.Lstat(basePath); baseErr == nil && !baseInfo.IsDir() {
+                fmt.Printf("ls: cannot access '%s': Not a directory\n", path)
+                continue
+            }
+        }
 			fmt.Printf("ls: cannot access '%s': No such file or directory\n", path)
 			continue
 		}
 
-		// THE SYMLINK LOGIC GATE:
-		// We follow the link (treat it as a directory) ONLY IF:
-		// 1. It is already a directory
-		// 2. OR it's a link AND we aren't using -l
-		// 3. OR it's a link AND the user explicitly added a trailing slash (e.g., "link/")
-		shouldFollow := info.IsDir() || (!inputs.Long && info.Mode()&os.ModeSymlink != 0) || (strings.HasSuffix(path, "/"))
+		// 2. CHECK FOR TRAILING SLASH ERROR
+		// If path is "README.md/" it must be a directory (or a link to one)
+		if strings.HasSuffix(path, "/") {
+			realInfo, err := os.Stat(path)
+			if err != nil || !realInfo.IsDir() {
+				fmt.Printf("ls: cannot access '%s': Not a directory\n", path)
+				continue
+			}
+		}
+
+		// 3. DECIDE: TREAT AS FILE OR DIR?
+		isLink := info.Mode()&os.ModeSymlink != 0
+		
+		// Rules for following a link provided as an argument:
+		// - Follow if it's a directory
+		// - Follow if it's a link AND (no -l flag OR has a trailing slash)
+		shouldFollow := info.IsDir() || (isLink && (!inputs.Long || strings.HasSuffix(path, "/")))
 
 		if shouldFollow {
-			// Try to see what's at the end of the link
 			realInfo, err := os.Stat(path)
 			if err == nil && realInfo.IsDir() {
 				dirsToPrint = append(dirsToPrint, path)
@@ -37,7 +54,7 @@ func main() {
 			}
 		}
 
-		// Otherwise, it's treated as a file (the link itself)
+		// Otherwise, it's a file (or a link we are NOT following)
 		filesToPrint = append(filesToPrint, path)
 	}
 
