@@ -15,6 +15,11 @@ func GetInputs() *Options {
 	inputs := &Options{}
 
 	for _, v := range args {
+
+		if v == "-" {
+			inputs.Dirs = append(inputs.Dirs, v)
+			continue
+		}
 		// If it's a flag (starts with - and isn't just "-")
 		if strings.HasPrefix(v, "-") && len(v) > 1 {
 			for _, ch := range v[1:] {
