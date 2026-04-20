@@ -13,6 +13,10 @@ import (
 // PrintLong prints files in long format (-l).
 // showTotal determines if the "total X" block count line is printed.
 func PrintLong(path string, files []string, showTotal bool) {
+	if len(files) == 0 {
+        return
+    }
+	
 	var total int64
 
 	// ---- calculate total ----
@@ -128,6 +132,10 @@ func PrintLong(path string, files []string, showTotal bool) {
 }
 
 func PrintShort(path string, files []string) {
+	if len(files) == 0 {
+        return
+    }
+
 	for _, name := range files {
 		fullPath := JoinPaths(path, name)
 		info, err := os.Lstat(fullPath)
